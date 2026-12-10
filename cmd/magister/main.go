@@ -10,8 +10,9 @@ import (
 	"strings"
 	"time"
 
-	httpcourse "magister/internal/course"
-	"magister/internal/magister"
+	"github.com/sheikh566/magister/content"
+	httpcourse "github.com/sheikh566/magister/internal/course"
+	"github.com/sheikh566/magister/internal/magister"
 )
 
 func main() {
@@ -82,6 +83,9 @@ func runShow(registry *magister.Registry, args []string, stdout io.Writer, stder
 	fmt.Fprintf(stdout, "Course: %s\n", course.Title)
 	fmt.Fprintf(stdout, "Chapter: %s\n\n", lesson.Chapter)
 	fmt.Fprintf(stdout, "%s\n\n", lesson.Summary)
+	if text, ok := content.Lesson(course.ID, lesson.ID); ok {
+		fmt.Fprintf(stdout, "%s\n\n", strings.TrimSpace(string(text)))
+	}
 	fmt.Fprintln(stdout, "Observable contract:")
 	for _, item := range lesson.Objectives {
 		fmt.Fprintf(stdout, "- %s\n", item)

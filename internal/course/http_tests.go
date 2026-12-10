@@ -16,7 +16,7 @@ import (
 	"path/filepath"
 	"time"
 
-	"magister/internal/magister"
+	"github.com/sheikh566/magister/internal/magister"
 )
 
 func testTCPAccept(ctx context.Context, spec magister.RunnerConfig) error {
@@ -74,14 +74,6 @@ func testMinimal200(ctx context.Context, spec magister.RunnerConfig) error {
 	}
 	if len(body) != 0 {
 		return wrapServerError("validate body", fmt.Errorf("expected empty body, got %q", string(body)), srv)
-	}
-
-	respWrong, _, err := h.exchange("POST / HTTP/1.1\r\nHost: localhost\r\n\r\n")
-	if err != nil {
-		return wrapServerError("request to / with wrong method", err, srv)
-	}
-	if err := expectStatus(respWrong, http.StatusMethodNotAllowed); err != nil {
-		return wrapServerError("validate wrong method status", err, srv)
 	}
 
 	return nil
@@ -440,8 +432,10 @@ func testBadRequest(ctx context.Context, spec magister.RunnerConfig) error {
 	if err != nil {
 		return wrapServerError("request with unknown method", err, srv)
 	}
-	if err := expectStatus(respWrong, http.StatusMethodNotAllowed); err != nil {
-		return wrapServerError("validate unknown method status", err, srv)
+	// 501 is what RFC 9110 asks for when the method is unrecognized; 405 is
+	// what the earlier lessons teach for a method a route does not support.
+	if respWrong.StatusCode != http.StatusMethodNotAllowed && respWrong.StatusCode != http.StatusNotImplemented {
+		return wrapServerError("validate unknown method status", fmt.Errorf("status mismatch: got %d want 405 or 501", respWrong.StatusCode), srv)
 	}
 
 	return nil

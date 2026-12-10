@@ -76,7 +76,7 @@ func (h *Harness) startDNS(ctx context.Context, extraEnv []string) (*managedServ
 }
 
 func waitForUDPPortFree(ctx context.Context, host string, port int) error {
-	addr := fmt.Sprintf("%s:%d", host, port)
+	addr := hostPort(host, port)
 	deadline := time.After(3 * time.Second)
 	for {
 		conn, err := net.ListenPacket("udp", addr)

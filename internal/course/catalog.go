@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"strings"
 
-	"magister/internal/magister"
+	"github.com/sheikh566/magister/internal/magister"
 )
 
 func HTTPServerCourse() magister.Course {
@@ -122,7 +122,7 @@ For this lesson the body is empty, so the response ends immediately after that b
 					"The response body contains only the header value.",
 				},
 				TestFocus: []string{
-					"The tester sends `User-Agent: blackbox-client/1.0`.",
+					"The tester sends `User-Agent: magister-client/1.0`.",
 					"It requests `/headers/user-agent` and expects the exact header value back.",
 				},
 				Run: testReadHeader,
@@ -188,6 +188,7 @@ For this lesson the body is empty, so the response ends immediately after that b
 				TestFocus: []string{
 					"The tester sends malformed and valid requests in random order.",
 					"It verifies that malformed input returns 400 and that the process stays alive for subsequent requests.",
+					"It also sends a well-formed request with an unknown method and expects `405` or `501`.",
 				},
 				Run: testBadRequest,
 			},

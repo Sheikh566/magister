@@ -1,4 +1,4 @@
-module magister
+module github.com/sheikh566/magister
 
 go 1.25.3
 

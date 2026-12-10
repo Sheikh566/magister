@@ -10,7 +10,7 @@ import (
 	"strings"
 	"time"
 
-	"magister/internal/magister"
+	"github.com/sheikh566/magister/internal/magister"
 )
 
 const (

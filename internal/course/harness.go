@@ -12,10 +12,11 @@ import (
 	"os"
 	"os/exec"
 	"runtime"
+	"strconv"
 	"strings"
 	"time"
 
-	"magister/internal/magister"
+	"github.com/sheikh566/magister/internal/magister"
 )
 
 type Harness struct {
@@ -136,15 +137,20 @@ func (s *managedServer) stop() error {
 }
 
 func (s *managedServer) addr() string {
-	return fmt.Sprintf("%s:%d", s.spec.Host, s.spec.Port)
+	return hostPort(s.spec.Host, s.spec.Port)
 }
 
 func (s *managedServer) outputString() string {
 	return strings.TrimSpace(s.output.String())
 }
 
+// hostPort joins a host and port, bracketing IPv6 addresses.
+func hostPort(host string, port int) string {
+	return net.JoinHostPort(host, strconv.Itoa(port))
+}
+
 func waitForPortFree(ctx context.Context, host string, port int) error {
-	addr := fmt.Sprintf("%s:%d", host, port)
+	addr := hostPort(host, port)
 	deadline := time.After(3 * time.Second)
 	for {
 		conn, err := net.DialTimeout("tcp", addr, 150*time.Millisecond)
@@ -164,7 +170,7 @@ func waitForPortFree(ctx context.Context, host string, port int) error {
 }
 
 func (h *Harness) dial() (net.Conn, error) {
-	return net.DialTimeout("tcp", fmt.Sprintf("%s:%d", h.spec.Host, h.spec.Port), h.spec.RequestTimeout)
+	return net.DialTimeout("tcp", hostPort(h.spec.Host, h.spec.Port), h.spec.RequestTimeout)
 }
 
 func (h *Harness) exchange(raw string) (*http.Response, []byte, error) {
