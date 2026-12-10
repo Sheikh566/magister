@@ -6,13 +6,14 @@ import (
 	"fmt"
 	"html/template"
 	"io/fs"
+	"net"
 	"net/http"
-	"os"
-	"path/filepath"
 	"strings"
 	"time"
 
 	"github.com/yuin/goldmark"
+
+	"github.com/sheikh566/magister/content"
 )
 
 //go:embed web/templates/*.html web/templates/pages/*.html web/templates/partials/*.html web/static/*
@@ -100,7 +101,29 @@ func (a *WebApp) Handler() http.Handler {
 	mux.HandleFunc("POST /courses/{courseID}/config", a.handleSaveConfig)
 	mux.HandleFunc("POST /courses/{courseID}/test/{lessonID}", a.handleRunLesson)
 	mux.HandleFunc("GET /courses/{courseID}/lessons/{lessonID}", a.handleLesson)
-	return mux
+
+	// The POST routes save and run shell commands, so a page on another site
+	// must not be able to submit them.
+	return requireLocalHost(http.NewCrossOriginProtection().Handler(mux))
+}
+
+// requireLocalHost rejects requests addressed to a domain name other than
+// localhost. A hostile page can point its own domain at 127.0.0.1 (DNS
+// rebinding) and would then count as same-origin; it cannot do that with
+// localhost or an IP address.
+func requireLocalHost(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		host := r.Host
+		if h, _, err := net.SplitHostPort(host); err == nil {
+			host = h
+		}
+		host = strings.Trim(host, "[]")
+		if !strings.EqualFold(host, "localhost") && net.ParseIP(host) == nil {
+			http.Error(w, "Magister only answers requests sent to localhost or an IP address", http.StatusForbidden)
+			return
+		}
+		next.ServeHTTP(w, r)
+	})
 }
 
 func (a *WebApp) handleHome(w http.ResponseWriter, r *http.Request) {
@@ -217,8 +240,7 @@ func (a *WebApp) handleLesson(w http.ResponseWriter, r *http.Request) {
 	}
 
 	var markdownHTML template.HTML
-	mdPath := filepath.Join("content", courseID, lessonID+".md")
-	if mdBytes, err := os.ReadFile(mdPath); err == nil {
+	if mdBytes, ok := content.Lesson(courseID, lessonID); ok {
 		var buf bytes.Buffer
 		if err := goldmark.Convert(mdBytes, &buf); err == nil {
 			markdownHTML = template.HTML(buf.String())

@@ -9,6 +9,10 @@ Before your server can understand HTTP requests, it must first be able to listen
 * **Ports and Sockets:** A port is a logical endpoint for a connection. A socket is the software abstraction that applications use to read and write to that connection.
 * **The Handshake:** TCP uses a three-way handshake (SYN, SYN-ACK, ACK) to establish a connection. When you "accept" a connection in your code, the operating system has usually handled this handshake for you.
 
+### Port Configuration
+
+Listen on the port provided by the environment. Magister sets `HTTP_SERVER_PORT`, `COURSE_PORT`, and `PORT` to the same value, which is the port saved in your runner settings (8080 by default).
+
 ### External Resources
 * [Transmission Control Protocol (Wikipedia)](https://en.wikipedia.org/wiki/Transmission_Control_Protocol)
 * [Beej's Guide to Network Programming](https://beej.us/guide/bgnet/)
